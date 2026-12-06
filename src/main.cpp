@@ -68,8 +68,8 @@ static CCNode* makeBadge(Tier const& tier, float targetHeight) {
 	return bg;
 }
 
-static void attachTitle(CCNode* root, std::string const& username, int demons,
-                        bool centered = false) {
+// Badge right next to the name (used in lists).
+static void attachTitle(CCNode* root, std::string const& username, int demons) {
 	auto tier = tierFor(demons);
 	if (!tier) return;
 
@@ -87,30 +87,51 @@ static void attachTitle(CCNode* root, std::string const& username, int demons,
 	auto scaled = nameLabel->getScaledContentSize();
 	auto badge = makeBadge(*tier, scaled.height * 1.05f);
 
-	float nameRight = nameLabel->getPositionX()
+	float rightEdge = nameLabel->getPositionX()
 		+ scaled.width * (1.f - nameLabel->getAnchorPoint().x);
-
-	if (centered) {
-		// Halfway between the end of the name and the start of the play button.
-		// buttonLeft is roughly 86% across the row; nudge it if needed.
-		float buttonLeft = parent->getContentSize().width * 0.86f;
-		float offsetX = 0.f; // positive = right, negative = left
-		badge->setAnchorPoint({0.5f, 0.5f});
-		badge->setPosition({(nameRight + buttonLeft) / 2.f + offsetX,
-		                    nameLabel->getPositionY()});
-	} else {
-		badge->setPosition({nameRight + 8.f, nameLabel->getPositionY()});
-	}
-
+	badge->setPosition({rightEdge + 8.f, nameLabel->getPositionY()});
 	badge->setZOrder(nameLabel->getZOrder());
 	parent->addChild(badge);
+}
+
+// Badge on the right side of the profile popup, on the same row as the name.
+static void attachTitleRight(CCNode* mainLayer, std::string const& username, int demons) {
+	auto tier = tierFor(demons);
+	if (!tier || !mainLayer) return;
+
+	// Remove an old badge first so it can't be mistaken for the name label.
+	if (auto old = mainLayer->getChildByID("demon-title-badge"_spr)) {
+		old->removeFromParent();
+	}
+
+	auto nameLabel = findNameLabel(mainLayer, username);
+	if (!nameLabel || !nameLabel->getParent()) return;
+
+	// Same height as the name, but measured in the popup's own coordinates.
+	auto world = nameLabel->getParent()->convertToWorldSpace(nameLabel->getPosition());
+	auto local = mainLayer->convertToNodeSpace(world);
+
+	auto winSize = CCDirector::get()->getWinSize();
+
+	// Distance from the centre of the screen. Positive = right, negative = left.
+	// Make this bigger to move the badge right, smaller to move it left.
+	float offsetX = 130.f;
+	// Positive = up, negative = down.
+	float offsetY = 0.f;
+
+	auto scaled = nameLabel->getScaledContentSize();
+	auto badge = makeBadge(*tier, scaled.height * 1.05f);
+	badge->setAnchorPoint({0.5f, 0.5f});
+	badge->setPosition({winSize.width / 2.f + offsetX, local.y + offsetY});
+	badge->setZOrder(100);
+	mainLayer->addChild(badge);
 }
 
 class $modify(TitleProfilePage, ProfilePage) {
 	void loadPageFromUserInfo(GJUserScore* score) {
 		ProfilePage::loadPageFromUserInfo(score);
 		if (!score) return;
-		attachTitle(m_mainLayer, score->m_userName, score->m_demons, true);
+		attachTitleRight(m_mainLayer, score->m_userName, score->m_demons);
 	}
 };
 
