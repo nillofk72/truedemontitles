@@ -1,6 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/ProfilePage.hpp>
-#include <Geode/modify/GJUserCell.hpp>
+#include <Geode/modify/UserCell.hpp>
 #include <string>
 
 using namespace geode::prelude;
@@ -100,9 +100,9 @@ class $modify(TitleProfilePage, ProfilePage) {
 	}
 };
 
-class $modify(TitleUserCell, GJUserCell) {
+class $modify(TitleUserCell, UserCell) {
 	void loadFromScore(GJUserScore* score) {
-		GJUserCell::loadFromScore(score);
+		UserCell::loadFromScore(score);
 		if (!score) return;
 		if (!Mod::get()->getSettingValue<bool>("show-in-lists")) return;
 		attachTitle(this, score->m_userName, score->m_demons);
