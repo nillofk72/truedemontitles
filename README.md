@@ -17,8 +17,7 @@ leaderboards/friends/search lists) based on demons beaten.
 | 500-999 | Grandmaster |
 | 1000+ | Super Grandmaster |
 
-0 demons = no title. Edit the `TIERS` table in `src/main.cpp` to change names, ranges or colours.
-
+0 demons = no title. 
 ## Build
 Local: install Geode SDK + CLI, then run `geode build` in this folder.
 No setup: push to GitHub; the Actions workflow builds a `.geode` for Windows, macOS and Android.
