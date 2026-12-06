@@ -49,6 +49,23 @@ static CCLabelBMFont* findNameLabel(CCNode* root, std::string const& name) {
 	return nullptr;
 }
 
+// Finds a sprite by its frame name (used to locate the YouTube button icon).
+static CCNode* findSpriteByFrame(CCNode* root, const char* frame) {
+	if (!root) return nullptr;
+	if (geode::cocos::isSpriteFrameName(root, frame)) return root;
+	auto children = root->getChildren();
+	if (!children) return nullptr;
+	for (auto child : CCArrayExt<CCNode*>(children)) {
+		if (auto found = findSpriteByFrame(child, frame)) return found;
+	}
+	return nullptr;
+}
+
+// Converts a point in `from`'s parent space into `target`'s space.
+static CCPoint toLocal(CCNode* target, CCNode* parentOfNode, CCPoint p) {
+	return target->convertToNodeSpace(parentOfNode->convertToWorldSpace(p));
+}
+
 static CCNode* makeBadge(Tier const& tier, float targetHeight) {
 	auto text = CCLabelBMFont::create(tier.name, "bigFont.fnt");
 	auto textSize = text->getContentSize();
@@ -94,12 +111,13 @@ static void attachTitle(CCNode* root, std::string const& username, int demons) {
 	parent->addChild(badge);
 }
 
-// Badge on the right side of the profile popup, on the same row as the name.
-static void attachTitleRight(CCNode* mainLayer, std::string const& username, int demons) {
+// Profile popup: badge on the YouTube button's line, halfway between the
+// end of the name and the start of the button.
+static void attachTitleMiddle(CCNode* mainLayer, std::string const& username, int demons) {
 	auto tier = tierFor(demons);
 	if (!tier || !mainLayer) return;
 
-	// Remove an old badge first so it can't be mistaken for the name label.
+	// Remove an old badge first so it can't be mistaken for anything else.
 	if (auto old = mainLayer->getChildByID("demon-title-badge"_spr)) {
 		old->removeFromParent();
 	}
@@ -107,22 +125,34 @@ static void attachTitleRight(CCNode* mainLayer, std::string const& username, int
 	auto nameLabel = findNameLabel(mainLayer, username);
 	if (!nameLabel || !nameLabel->getParent()) return;
 
-	// Same height as the name, but measured in the popup's own coordinates.
-	auto world = nameLabel->getParent()->convertToWorldSpace(nameLabel->getPosition());
-	auto local = mainLayer->convertToNodeSpace(world);
+	// Right end of the name, in the popup's coordinates.
+	auto nb = nameLabel->boundingBox();
+	auto nameRight = toLocal(mainLayer, nameLabel->getParent(),
+		{nb.origin.x + nb.size.width, nb.origin.y + nb.size.height / 2.f});
 
-	auto winSize = CCDirector::get()->getWinSize();
+	float x = 0.f;
+	float y = nameRight.y;
 
-	// Distance from the centre of the screen. Positive = right, negative = left.
-	// Make this bigger to move the badge right, smaller to move it left.
-	float offsetX = 130.f;
-	// Positive = up, negative = down.
+	// Tweaks: positive offsetX = right, positive offsetY = up.
+	float offsetX = 0.f;
 	float offsetY = 0.f;
+
+	auto yt = findSpriteByFrame(mainLayer, "gj_ytIcon_001.png");
+	if (yt && yt->getParent()) {
+		auto yb = yt->boundingBox();
+		auto btnLeft = toLocal(mainLayer, yt->getParent(),
+			{yb.origin.x, yb.origin.y + yb.size.height / 2.f});
+		x = (nameRight.x + btnLeft.x) / 2.f;
+		y = btnLeft.y; // same line as the YouTube button
+	} else {
+		// Button not found: fall back to the right side of the popup.
+		x = CCDirector::get()->getWinSize().width / 2.f + 130.f;
+	}
 
 	auto scaled = nameLabel->getScaledContentSize();
 	auto badge = makeBadge(*tier, scaled.height * 1.05f);
 	badge->setAnchorPoint({0.5f, 0.5f});
-	badge->setPosition({winSize.width / 2.f + offsetX, local.y + offsetY});
+	badge->setPosition({x + offsetX, y + offsetY});
 	badge->setZOrder(100);
 	mainLayer->addChild(badge);
 }
@@ -131,7 +161,7 @@ class $modify(TitleProfilePage, ProfilePage) {
 	void loadPageFromUserInfo(GJUserScore* score) {
 		ProfilePage::loadPageFromUserInfo(score);
 		if (!score) return;
-		attachTitleRight(m_mainLayer, score->m_userName, score->m_demons);
+		attachTitleMiddle(m_mainLayer, score->m_userName, score->m_demons);
 	}
 };
 
