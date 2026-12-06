@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/ProfilePage.hpp>
-#include <Geode/modify/UserCell.hpp>
+#include <Geode/modify/GJScoreCell.hpp>
+#include <Geode/modify/GJCompactUserCell.hpp>
 #include <string>
 
 using namespace geode::prelude;
@@ -100,9 +101,20 @@ class $modify(TitleProfilePage, ProfilePage) {
 	}
 };
 
-class $modify(TitleUserCell, UserCell) {
+// Leaderboards
+class $modify(TitleScoreCell, GJScoreCell) {
 	void loadFromScore(GJUserScore* score) {
-		UserCell::loadFromScore(score);
+		GJScoreCell::loadFromScore(score);
+		if (!score) return;
+		if (!Mod::get()->getSettingValue<bool>("show-in-lists")) return;
+		attachTitle(this, score->m_userName, score->m_demons);
+	}
+};
+
+// Friends / search lists
+class $modify(TitleCompactUserCell, GJCompactUserCell) {
+	void loadFromScore(GJUserScore* score) {
+		GJCompactUserCell::loadFromScore(score);
 		if (!score) return;
 		if (!Mod::get()->getSettingValue<bool>("show-in-lists")) return;
 		attachTitle(this, score->m_userName, score->m_demons);
