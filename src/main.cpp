@@ -68,7 +68,8 @@ static CCNode* makeBadge(Tier const& tier, float targetHeight) {
 	return bg;
 }
 
-static void attachTitle(CCNode* root, std::string const& username, int demons) {
+static void attachTitle(CCNode* root, std::string const& username, int demons,
+                        bool centered = false) {
 	auto tier = tierFor(demons);
 	if (!tier) return;
 
@@ -86,9 +87,21 @@ static void attachTitle(CCNode* root, std::string const& username, int demons) {
 	auto scaled = nameLabel->getScaledContentSize();
 	auto badge = makeBadge(*tier, scaled.height * 1.05f);
 
-	float rightEdge = nameLabel->getPositionX()
+	float nameRight = nameLabel->getPositionX()
 		+ scaled.width * (1.f - nameLabel->getAnchorPoint().x);
-	badge->setPosition({rightEdge + 8.f, nameLabel->getPositionY()});
+
+	if (centered) {
+		// Halfway between the end of the name and the start of the play button.
+		// buttonLeft is roughly 86% across the row; nudge it if needed.
+		float buttonLeft = parent->getContentSize().width * 0.86f;
+		float offsetX = 0.f; // positive = right, negative = left
+		badge->setAnchorPoint({0.5f, 0.5f});
+		badge->setPosition({(nameRight + buttonLeft) / 2.f + offsetX,
+		                    nameLabel->getPositionY()});
+	} else {
+		badge->setPosition({nameRight + 8.f, nameLabel->getPositionY()});
+	}
+
 	badge->setZOrder(nameLabel->getZOrder());
 	parent->addChild(badge);
 }
@@ -97,7 +110,7 @@ class $modify(TitleProfilePage, ProfilePage) {
 	void loadPageFromUserInfo(GJUserScore* score) {
 		ProfilePage::loadPageFromUserInfo(score);
 		if (!score) return;
-		attachTitle(m_mainLayer, score->m_userName, score->m_demons);
+		attachTitle(m_mainLayer, score->m_userName, score->m_demons, true);
 	}
 };
 
