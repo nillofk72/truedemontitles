@@ -1,0 +1,22 @@
+{
+	"geode": "4.0.0",
+	"gd": {
+		"win": "*",
+		"android": "*",
+		"mac": "*",
+		"ios": "*"
+	},
+	"id": "yourname.demon-titles",
+	"name": "Demon Titles",
+	"version": "v1.0.0",
+	"developer": "niliscool",
+	"description": "Shows a rank title next to a player's username, based on how many demons they have beaten.",
+	"settings": {
+		"show-in-lists": {
+			"type": "bool",
+			"name": "Show in user lists",
+			"description": "Also show titles in leaderboards, friends and search results (not only on profiles).",
+			"default": true
+		}
+	}
+}
