@@ -15,17 +15,17 @@ struct Tier {
 
 // Highest tier first, so the first match wins.
 static const Tier TIERS[] = {
-	{1000, -1,  "Super Grandmaster",     {255, 215,   0}},
-	{ 500, 999, "Grandmaster",           {168,  40,  40}},
-	{ 201, 499, "International Master",  {200,  80,  30}},
-	{ 101, 200, "Professional Master",   {150,  60, 200}},
-	{  20, 100, "Candidate Master",      { 60, 110, 210}},
-	{  18,  19, "Elder Legend",          {  0, 160, 160}},
-	{  16,  17, "Legend",                { 40, 160,  90}},
-	{  11,  15, "Professional",          {110, 170,  40}},
-	{   5,  10, "Novice",                {150, 150, 150}},
-	{   3,   4, "Medium Starter",        {120, 120, 120}},
-	{   1,   2, "Starter",               { 90,  90,  90}},
+	{1000, -1,  "SGM", {255, 215,   0}},
+	{ 500, 999, "GM",  {168,  40,  40}},
+	{ 201, 499, "IM",  {200,  80,  30}},
+	{ 101, 200, "PM",  {150,  60, 200}},
+	{  20, 100, "CM",  { 60, 110, 210}},
+	{  18,  19, "EL",  {  0, 160, 160}},
+	{  16,  17, "L",   { 40, 160,  90}},
+	{  11,  15, "P",   {110, 170,  40}},
+	{   5,  10, "N",   {150, 150, 150}},
+	{   3,   4, "MS",  {120, 120, 120}},
+	{   1,   2, "S",   { 90,  90,  90}},
 };
 
 static const Tier* tierFor(int demons) {
